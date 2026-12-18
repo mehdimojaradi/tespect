@@ -1,0 +1,23 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test & coverage artifacts (for future test suites)
+.pytest_cache/
+__pycache__/
+*.py[cod]
+htmlcov/
+.coverage
+coverage.xml
+test-results/
+playwright-report/
+
+# Packaging & build artifacts (for future CLI / PyPI / npm releases)
+build/
+dist/
+*.egg-info/
+node_modules/

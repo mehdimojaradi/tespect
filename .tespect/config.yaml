@@ -1,0 +1,34 @@
+framework:
+  name: "Tespect STLC Agent Framework"
+  version: "1.0.0"
+  state_dir: ".tespect"
+
+storage:
+  mode: "local-md"
+  paths:
+    decision_map: ".tespect/decision-map.md"
+    archive: ".tespect/archive"
+    grilling: ".tespect/tickets/grilling"
+    assumptions: ".tespect/tickets/assumptions"
+    defects: ".tespect/tickets/defects"
+
+workflow:
+  fast_track:
+    enabled: true
+    max_changed_files: 2
+    forbidden_scopes:
+      - "auth"
+      - "payment"
+      - "database-schema"
+      - "public-api-contract"
+    auto_escalate_on_fog: true
+
+gates:
+  G1_fog_cleared: true
+  G2_risk_data_ready: true
+  G3_coverage_verified: true
+
+tech_stack:
+  unit_api_framework: "pytest"
+  e2e_framework: "playwright"
+  ai_eval_framework: "promptfoo"
