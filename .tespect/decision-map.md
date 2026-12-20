@@ -33,11 +33,13 @@
 | - | - | - | - |
 
 ## 7. Handoff Log (Session Memory)
+<!-- Keep at most 5 recent entries (matching storage.retention.max_handoff_entries) -->
 - **Last Skill Run:** None
-- **Summary:** Initialized `.tespect` workspace with canonical status rules (`./STATUSES.md`).
+- **Summary:** Initialized `.tespect` workspace with canonical status rules ([STATUSES.md](./STATUSES.md)).
 - **Next Action:** Run `/tespect-orchestrator <feature or user story>`.
 
 ## 8. Closure Report
 - **Execution Summary:** Total: 0 | Passed: 0 | Failed: 0 | Skipped: 0
-- **Residual Risk & Open Defects:** None (`PRODUCT_DEFECT`, `ENV_OR_HARNESS_ISSUE`, and `SPEC_GAP` triaged per `./STATUSES.md`)
+- **Residual Risk & Open Defects:** None (`PRODUCT_DEFECT` and `ENV_OR_HARNESS_ISSUE` triaged per [STATUSES.md](./STATUSES.md); requirement ambiguities tracked as `FOG-XXX` in `.tespect/tickets/grilling/`)
+- **CSV Report:** Pending (derived artifact under `.tespect/reports/` when `reporting.export_csv: true`; not a source of truth)
 - **Release Recommendation:** `PENDING`

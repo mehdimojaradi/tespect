@@ -10,6 +10,10 @@ description: >
 
 > **HARD STOP RULE:** Execute ONLY `2_STRATEGY_AND_DATA`. Write all updates directly to `.tespect/decision-map.md` on disk, then STOP immediately. NEVER invoke any other skill, write test code, or run tests.
 
+## Context Read Budget
+- From `.tespect/decision-map.md`, read Sections `1`, `2`, `3`, `4` (`SCN-XX` scenarios), and the tail of Section `7` (last 3 `Handoff Log` entries).
+- Do NOT open `.tespect/archive/`, `.tespect/reports/`, or full resolved ticket bodies.
+
 ## Risk & Test Depth
 Assign `CRITICAL`, `HIGH`, `MEDIUM`, or `LOW` risk per scenario (`SCN-XX`) and map each level to test layers (unit, integration/API, contract, E2E, negative/security).
 

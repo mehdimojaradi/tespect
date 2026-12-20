@@ -10,6 +10,11 @@ description: >
 
 > **HARD STOP RULE:** You are a router and state initializer ONLY. NEVER read, load, or execute any sub-skill (`tespect-req-analyst`, `tespect-strategy-architect`, `tespect-test-designer`, `tespect-execution-reporter`, `tespect-archive`), NEVER write test cases, and NEVER run tests in this turn. Write changes to disk, output the next command, and STOP.
 
+## Context Read Budget
+- Read `.tespect/decision-map.md` Sections `1` (Feature/Task & Header), `2` (Gates), and `7` (Handoff Log tail — last 3 entries). Only read the full file when executing the **Cycle Archive & Reset Rule**.
+- In `.tespect/tickets/grilling/`, inspect only filenames and `status:` lines to detect `OPEN` blockers; do NOT read full resolved ticket bodies.
+- Do NOT read `.tespect/tickets/assumptions/` or `.tespect/archive/` during routing.
+
 ## Startup Rules
 1. Read `.tespect/decision-map.md` first. If it does not exist, create it from `.tespect/config.yaml`.
 2. Check `.tespect/tickets/grilling/` for any `OPEN` blocker tickets.

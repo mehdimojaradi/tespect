@@ -1,6 +1,6 @@
 framework:
   name: "Tespect STLC Agent Framework"
-  version: "1.0.0"
+  version: "1.1.1"
   state_dir: ".tespect"
 
 storage:
@@ -11,6 +11,10 @@ storage:
     grilling: ".tespect/tickets/grilling"
     assumptions: ".tespect/tickets/assumptions"
     defects: ".tespect/tickets/defects"
+  retention:
+    archive_resolved_fogs_on_g1: false
+    assumption_ttl_cycles: 5
+    max_handoff_entries: 5
 
 workflow:
   fast_track:
@@ -22,6 +26,8 @@ workflow:
       - "database-schema"
       - "public-api-contract"
     auto_escalate_on_fog: true
+  orchestrator:
+    auto_advance_safe_phases: false
 
 gates:
   G1_fog_cleared: true
@@ -29,6 +35,11 @@ gates:
   G3_coverage_verified: true
 
 tech_stack:
+  allow_pip_install: false
   unit_api_framework: "pytest"
   e2e_framework: "playwright"
   ai_eval_framework: "promptfoo"
+
+reporting:
+  export_csv: true
+  output_dir: ".tespect/reports"

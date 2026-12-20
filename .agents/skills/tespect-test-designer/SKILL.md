@@ -10,10 +10,15 @@ description: >
 
 > **HARD STOP RULE:** Execute ONLY Phase 3 (`3_DESIGN`). Write `test_cases.md`, test files, and `.tespect/decision-map.md` updates directly to disk, then STOP immediately. NEVER execute the test runner (`pytest`, `playwright`, `promptfoo`) and NEVER invoke any other skill.
 
+## Context Read Budget
+- From `.tespect/decision-map.md`, read Sections `1`, `2`, `4` (rows with `Status: ACTIVE` only for design; count non-active IDs for the `Handoff Log` note), `5` (datasets), and `6` (Traceability Matrix header/rows to update).
+- Skip full `Handoff Log` history (Section `7`) and `Closure Report` (Section `8`) unless explicitly debugging a prior rollback.
+- Read `.tespect/STATUSES.md` once for enum validation; do NOT open `.tespect/tickets/grilling/` or `.tespect/archive/`.
+
 ## Pre-Flight Check
 - Confirm `G1` and `G2` are checked (`[x]` or `[x] (FAST_TRACK)`) in `.tespect/decision-map.md`.
 - Read `.tespect/STATUSES.md` (if present) as the canonical status reference before inspecting Section 4 (`Testable Scenarios`).
-- **Zero-active-scenario guard:** Count rows in Section 4 where `Status` is `ACTIVE`. If the count is `0`, **DO NOT** create or overwrite `test_cases.md`, **DO NOT** check **G3**, and **DO NOT** advance `Current Phase` to `5_EXECUTION`. Keep `Current Phase` at `3_DESIGN`, set `Gate Status` to `BLOCKED (0 ACTIVE scenarios)`, record a `SPEC_GAP` / `Handoff Log` note, and STOP.
+- **Zero-active-scenario guard:** Count rows in Section 4 where `Status` is `ACTIVE`. If the count is `0`, **DO NOT** create or overwrite `test_cases.md`, **DO NOT** check **G3**, and **DO NOT** advance `Current Phase` to `5_EXECUTION`. Keep `Current Phase` at `3_DESIGN`, set `Gate Status` to `BLOCKED (0 ACTIVE scenarios)`, record a `FOG` / `Handoff Log` note, and STOP.
 
 ## Scope & Status Filtering Rules
 - Generate `TC-XXX -> SCN-XX` entries in `test_cases.md`, runnable test artifacts, and Section 6 `Traceability Matrix` rows **ONLY** for scenarios whose `Status` is `ACTIVE`.

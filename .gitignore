@@ -16,6 +16,14 @@ coverage.xml
 test-results/
 playwright-report/
 
+# Local virtual environments
+.venv/
+.tespect-venv/
+
+# Tespect derived reports (keep .gitkeep)
+.tespect/reports/*.csv
+!.tespect/reports/.gitkeep
+
 # Packaging & build artifacts (for future CLI / PyPI / npm releases)
 build/
 dist/

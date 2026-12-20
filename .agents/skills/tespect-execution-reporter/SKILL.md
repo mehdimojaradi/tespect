@@ -3,7 +3,7 @@ name: tespect-execution-reporter
 description: >
   Phase 5 & Phase 6 STLC Execution Analyzer, Defect Tracker, and Closure Reporter.
   Runs test suites using the runner configured in .tespect/config.yaml, triages failures,
-  handles rollback loops for spec gaps or environment/test issues, logs defect/env tickets
+  handles rollback loops for requirement ambiguities or environment/test issues, logs defect/env/fog tickets
   to disk with clickable Markdown links, and generates release closure reports.
 ---
 
@@ -11,15 +11,19 @@ description: >
 
 > **HARD STOP RULE:** Execute ONLY the active execution/triage/closure step for this turn. Write all defect/env/fog tickets and `.tespect/decision-map.md` updates directly to disk, then STOP immediately. NEVER invoke any other skill.
 
+## Context Read Budget
+- From `.tespect/decision-map.md`, read Sections `1`, `2`, `6` (Traceability Matrix), `7` (last 3 `Handoff Log` entries), and `8` (Closure Report). Read Section `3` or `5` only when diagnosing a fixture, environment, or triage mismatch.
+- Do NOT open `.tespect/archive/`, `.tespect/reports/`, or full historical ticket bodies unless directly linked from a failure.
+
 ## Link Formatting Rule (Mandatory)
 Whenever referencing any ticket ID inside `.tespect/decision-map.md` (in Sections 3, 6, 7, and 8), ALWAYS format it as a clickable relative Markdown link from `.tespect/decision-map.md`:
 - Defect tickets: `[BUG-XXX](./tickets/defects/BUG-XXX.md)`
 - Environment/harness tickets: `[ENV-XXX](./tickets/defects/ENV-XXX.md)`
-- Fog/spec-gap tickets: `[FOG-XXX](./tickets/grilling/FOG-XXX.md)`
+- Fog tickets: `[FOG-XXX](./tickets/grilling/FOG-XXX.md)`
 Never write bare ticket IDs without links.
 
 ## Preflight & Runner Rules
-1. Read `.tespect/config.yaml` and use the configured `tech_stack.python_bin` and `tech_stack.pytest_cmd` (or configured E2E runner).
+1. Read `.tespect/config.yaml` and resolve the project-local runner (active `.tespect-venv` or `.venv` `pytest` / configured E2E runner) without relying on hardcoded OS-specific paths.
 2. NEVER run `pip install` or modify virtual environments during execution when `allow_pip_install: false`.
 3. Read `.tespect/decision-map.md` and verify Gate `G3` is cleared (`[x]`) (unless in `FAST_TRACK`).
 4. Load environment variables from `.env` (treating `TESPECT_BASE_URL` as a raw URL string). If the target is unreachable or returns an unexpected runner error, classify under `TEST_OR_ENV_ISSUE`.
@@ -27,7 +31,7 @@ Never write bare ticket IDs without links.
 ## Failure Triage & Rollback Loops
 Classify failures into one of three categories and ALWAYS write the corresponding ticket file to disk:
 
-1. **`SPEC_GAP`:** Requirement ambiguity caused a test failure or mismatch.
+1. **`FOG` (Requirement Ambiguity / Spec Mismatch):** Requirement ambiguity or specification conflict caused a test failure or mismatch.
    - Write `.tespect/tickets/grilling/FOG-XXX.md` (`status: OPEN`).
    - Uncheck `G1` (`[ ]`), set `Gate Status: BLOCKED`, set `Current Phase: 1_REQ_ANALYSIS`.
    - Reference it as `[FOG-XXX](./tickets/grilling/FOG-XXX.md)` in `Handoff Log` and Section 3.
@@ -51,13 +55,16 @@ Classify failures into one of three categories and ALWAYS write the correspondin
 When all tests pass (or release status is finalized), update `Closure Report` in Section 8 of `.tespect/decision-map.md` completely (no truncated lines) with:
 - Exact execution counts (`Total | Passed | Failed | Skipped`)
 - Scenario/risk coverage summary
-- Open defects (`[BUG-XXX](./tickets/defects/BUG-XXX.md)`), env tickets (`[ENV-XXX](./tickets/defects/ENV-XXX.md)`), and assumptions (`ASM-XXX`)
+- Open defects (`[BUG-XXX](./tickets/defects/BUG-XXX.md)`), env tickets (`[ENV-XXX](./tickets/defects/ENV-XXX.md)`), fog tickets (`[FOG-XXX](./tickets/grilling/FOG-XXX.md)`), and assumptions (`ASM-XXX`)
 - Release recommendation (`GO`, `CONDITIONAL_GO`, `NO_GO`, or `PENDING`)
+- **CSV Export (Derived Artifact):** If `reporting.export_csv` is `true` in `.tespect/config.yaml`, write a read-only CSV snapshot to `<reporting.output_dir>/execution-report-YYYYMMDD.csv` (creating the directory if needed) using this exact header:
+  `cycle_date,feature_task,scenario_id,test_case_id,status,linked_ticket,release_recommendation`
+  Populate one row per `ACTIVE` test case from Section 6 (`Traceability Matrix`), using plain ticket IDs (e.g., `BUG-001`, `FOG-001`, or `NONE`) in `linked_ticket`. Never treat the CSV as a source of truth.
 Then set `Current Phase: 6_CLOSURE`, write to disk, and STOP.
 
 ## Default Execution Behavior
 When invoked (ignoring any optional leading `run` token):
 1. Run Preflight checks and verify Gate `G3` is `[x]`.
-2. Execute the configured test suite (`pytest_cmd`) and update Section 6 (`Traceability Matrix`) with exact pass/fail counts and scenario mappings.
+2. Execute the resolved test suite and update Section 6 (`Traceability Matrix`) with exact pass/fail counts and scenario mappings.
 3. If failures occur, apply the **Failure Triage & Rollback Loops** rules—always materializing the ticket file (`FOG-XXX.md`, `ENV-XXX.md`, or `BUG-XXX.md`) on disk and linking it using relative Markdown links before updating `.tespect/decision-map.md`.
 4. Populate Section 8 (`Closure Report`) cleanly, update `Handoff Log` on disk, and STOP.
